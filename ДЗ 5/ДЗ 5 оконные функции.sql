@@ -253,34 +253,38 @@ ORDER BY p.PersonID;
 В результатах должно быть ид клиета, его название, ид товара, цена, дата покупки.
 */
 
-WITH CustomerProductAgg AS (
+WITH RankedLines AS (
     SELECT 
         i.CustomerID,
         il.StockItemID,
-        MAX(il.UnitPrice) AS UnitPrice,      -- максимальная цена, по которой покупал
-        MAX(i.InvoiceDate) AS LastPurchaseDate -- последняя дата покупки этого товара так лучше чем рандом
+        il.UnitPrice,
+        i.InvoiceDate,
+        ROW_NUMBER() OVER (
+            PARTITION BY i.CustomerID, il.StockItemID
+            ORDER BY il.UnitPrice DESC, i.InvoiceDate DESC
+        ) AS rn
     FROM Sales.InvoiceLines il
     JOIN Sales.Invoices i ON il.InvoiceID = i.InvoiceID
-    GROUP BY i.CustomerID, il.StockItemID
 ),
-RankedProducts AS (
+TopCustomerProducts AS (
     SELECT 
         CustomerID,
         StockItemID,
         UnitPrice,
-        LastPurchaseDate,
-        ROW_NUMBER() OVER (PARTITION BY CustomerID ORDER BY UnitPrice DESC, LastPurchaseDate DESC) AS PriceRank
-    FROM CustomerProductAgg
+        InvoiceDate,
+        ROW_NUMBER() OVER (PARTITION BY CustomerID ORDER BY UnitPrice DESC, InvoiceDate DESC) AS PriceRank
+    FROM RankedLines
+    WHERE rn = 1  -- только самая дорогая покупка каждого товара
 )
 SELECT 
     c.CustomerID,
     c.CustomerName,
-    rp.StockItemID,
-    rp.UnitPrice,
-    rp.LastPurchaseDate AS InvoiceDate
-FROM RankedProducts rp
-JOIN Sales.Customers c ON rp.CustomerID = c.CustomerID
-WHERE rp.PriceRank <= 2
-ORDER BY c.CustomerID, rp.PriceRank;
+    tcp.StockItemID,
+    tcp.UnitPrice,
+    tcp.InvoiceDate
+FROM TopCustomerProducts tcp
+JOIN Sales.Customers c ON tcp.CustomerID = c.CustomerID
+WHERE tcp.PriceRank <= 2
+ORDER BY c.CustomerID, tcp.PriceRank;
 
 Опционально можете для каждого запроса без оконных функций сделать вариант запросов с оконными функциями и сравнить их производительность. 
