@@ -40,24 +40,32 @@ InvoiceMonth | Peeples Valley, AZ | Medicine Lodge, KS | Gasport, NY | Sylvanite
 */
 
 SELECT 
-    CONVERT(varchar(10), InvoiceMonth, 104) AS InvoiceMonth,
+    CONVERT(varchar(10), p.InvoiceMonth, 104) AS InvoiceMonth,
     ISNULL([Peeples Valley, AZ], 0)  AS [Peeples Valley, AZ],
-    ISNULL([Medicine Lodge, KS], 0) AS [Medicine Lodge, KS],
-    ISNULL([Gasport, NY], 0)        AS [Gasport, NY],
-    ISNULL([Sylvanite, MT], 0)      AS [Sylvanite, MT],
-    ISNULL([Jessie, ND], 0)         AS [Jessie, ND]
+    ISNULL([Medicine Lodge, KS], 0)  AS [Medicine Lodge, KS],
+    ISNULL([Gasport, NY], 0)         AS [Gasport, NY],
+    ISNULL([Sylvanite, MT], 0)       AS [Sylvanite, MT],
+    ISNULL([Jessie, ND], 0)          AS [Jessie, ND]
 FROM (
     SELECT 
         DATEFROMPARTS(YEAR(i.InvoiceDate), MONTH(i.InvoiceDate), 1) AS InvoiceMonth,
-        SUBSTRING(
-            c.CustomerName,
-            CHARINDEX('(', c.CustomerName) + 1,
-            CHARINDEX(')', c.CustomerName) - CHARINDEX('(', c.CustomerName) - 1
-        ) AS CustomerShortName,
+        LTRIM(RTRIM(
+            CASE 
+                WHEN CHARINDEX('(', c.CustomerName) > 0 
+                 AND CHARINDEX(')', c.CustomerName) > CHARINDEX('(', c.CustomerName)
+                THEN SUBSTRING(
+                        c.CustomerName,
+                        CHARINDEX('(', c.CustomerName) + 1,
+                        CHARINDEX(')', c.CustomerName) - CHARINDEX('(', c.CustomerName) - 1
+                     )
+                ELSE c.CustomerName
+            END
+        )) AS CustomerShortName,
         i.InvoiceID
     FROM Sales.Invoices i
     JOIN Sales.Customers c ON i.CustomerID = c.CustomerID
     WHERE i.CustomerID BETWEEN 2 AND 6
+      AND i.InvoiceDate IS NOT NULL
 ) AS src
 PIVOT (
     COUNT(InvoiceID)
@@ -69,7 +77,8 @@ PIVOT (
         [Jessie, ND]
     )
 ) AS p
-ORDER BY InvoiceMonth;
+ORDER BY p.InvoiceMonth;   -- сортировка по исходной дате, а не по строковому алиасу
+
 
 /*
 2. Для всех клиентов с именем, в котором есть "Tailspin Toys"
@@ -142,13 +151,25 @@ SELECT
     top2.UnitPrice,
     top2.LastPurchaseDate AS InvoiceDate
 FROM Sales.Customers c
-CROSS APPLY (SELECT TOP 2
-                    il.StockItemID,
-                    MAX(il.UnitPrice) AS UnitPrice,
-                    MAX(i.InvoiceDate) AS LastPurchaseDate
-                FROM Sales.Invoices i
-                JOIN Sales.InvoiceLines il ON i.InvoiceID = il.InvoiceID
-                WHERE i.CustomerID = c.CustomerID
-                GROUP BY il.StockItemID
-                ORDER BY MAX(il.UnitPrice) DESC, MAX(i.InvoiceDate) DESC) top2
+CROSS APPLY (
+    SELECT TOP 2
+        r.StockItemID,
+        r.UnitPrice,
+        r.InvoiceDate AS LastPurchaseDate
+    FROM (
+        SELECT 
+            il.StockItemID,
+            il.UnitPrice,
+            i.InvoiceDate,
+            ROW_NUMBER() OVER (
+                PARTITION BY il.StockItemID
+                ORDER BY il.UnitPrice DESC, i.InvoiceDate DESC
+            ) AS rn
+        FROM Sales.Invoices i
+        JOIN Sales.InvoiceLines il ON i.InvoiceID = il.InvoiceID
+        WHERE i.CustomerID = c.CustomerID
+    ) r
+    WHERE r.rn = 1
+    ORDER BY r.UnitPrice DESC, r.InvoiceDate DESC
+) top2
 ORDER BY c.CustomerID, top2.UnitPrice DESC;
