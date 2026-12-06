@@ -1,13 +1,9 @@
 USE WideWorldImporters
-
 --Insert, Update, Merge
-
 --Цель: применить команды INSERT, UPDATE, DELETE, MERGE для изменения данных и освоить утилиту bcp для их выгрузки и загрузки.
-
-
 -- Описание/Пошаговая инструкция выполнения домашнего задания:
--- 1. Довставлять в базу пять записей используя insert в таблицу Customers или Suppliers
 
+-- 1. Довставлять в базу пять записей используя insert в таблицу Customers или Suppliers
 USE WideWorldImporters;
 
 -- Вставка 5 новых записей в Sales.Customers
@@ -50,6 +46,7 @@ VALUES (N'ООО "Клиент 1"', 1, 3, NULL, 1, NULL, 3, 1, 1, 1000.00, '2024
 SELECT TOP 10 *
 FROM Sales.Customers 
 ORDER BY CustomerID DESC;
+
 -- 2. Удалите одну запись из Customers, которая была вами добавлена
 
 DELETE FROM Sales.Customers
@@ -166,3 +163,51 @@ WHEN NOT MATCHED BY TARGET THEN
     );
 
 -- 5. Напишите запрос, который выгрузит данные через bcp out и загрузить через bulk insert
+
+-- Чтобы разрешить изменение дополнительных параметров.  
+EXEC sp_configure 'show advanced options', 1;  
+GO  
+-- Чтобы обновить текущее настроенное значение для дополнительных параметров
+RECONFIGURE;  
+GO  
+-- включить эту функцию  
+EXEC sp_configure 'xp_cmdshell', 1;  
+GO  
+-- Чтобы обновить текущее настроенное значение для этой функции 
+RECONFIGURE;  
+GO  
+
+SELECT @@SERVERNAME
+exec master..xp_cmdshell 'bcp "[WideWorldImporters].Sales.InvoiceLines" out  "E:\sql\InvoiceLines2.txt" -T -w -t"@eu&$1&" -S DESKTOP-I335RTD\MS_SQL_2025'
+--E:\sql на папку пришлось выдать права.
+drop table if exists Sales.InvoiceLines_temp
+-- копируем структуру таблицы
+select * into Sales.InvoiceLines_temp from Sales.InvoiceLines where 1=0
+
+BULK INSERT Sales.InvoiceLines_temp
+FROM "E:\sql\InvoiceLines2.txt"
+WITH (
+		BATCHSIZE = 1000,       -- commit every 1000 rows
+		DATAFILETYPE = 'widechar', -- file uses Unicode widechar format (BCP -w)
+		FIELDTERMINATOR = '@eu&$1&', -- custom delimiter used in the BCP command above
+		ROWTERMINATOR ='\n',   -- newline row terminator (may need '\r\n' for Windows files)
+		KEEPNULLS,
+		TABLOCK         
+		);
+
+-- выключить эту функцию  
+EXEC sp_configure 'xp_cmdshell', 0;  
+GO  
+-- Чтобы обновить текущее настроенное значение для этой функции 
+RECONFIGURE;  
+GO  
+-- скрываем дополнительные параметры
+EXEC sp_configure 'show advanced options', 0;  
+GO  
+-- Чтобы обновить текущее настроенное значение для дополнительных параметров
+RECONFIGURE;  
+GO  
+--что получилось
+select Count(*) from Sales.InvoiceLines_temp
+select * from Sales.InvoiceLines_temp
+drop table if exists Sales.InvoiceLines_temp
