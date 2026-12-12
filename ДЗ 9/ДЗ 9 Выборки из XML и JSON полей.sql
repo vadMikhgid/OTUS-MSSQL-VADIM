@@ -40,14 +40,148 @@ USE WideWorldImporters
 
 Сделать два варианта: с помощью OPENXML и через XQuery.
 */
+-- с помощью OPENXML
+    DECLARE @xml XML
 
-напишите здесь свое решение
+    SELECT @xml = BulkColumn
+    FROM OPENROWSET(BULK 'E:\sql\StockItems.xml', SINGLE_BLOB) as t
+
+    DECLARE @hDoc INT;
+    EXEC sp_xml_preparedocument @hDoc OUTPUT, @xml;
+
+    --просмотр
+    SELECT *
+    FROM OPENXML(@hDoc, '/StockItems/Item')
+    WITH (
+        StockItemName        NVARCHAR(100)  ' @Name ',
+        SupplierID           INT            'SupplierID',
+        UnitPackageID        INT            'Package/UnitPackageID',
+        OuterPackageID       INT            'Package/OuterPackageID',
+        QuantityPerOuter     INT            'Package/QuantityPerOuter',
+        TypicalWeightPerUnit DECIMAL(18,3)  'Package/TypicalWeightPerUnit',
+        LeadTimeDays         INT            'LeadTimeDays',
+        IsChillerStock       BIT            'IsChillerStock',
+        TaxRate              DECIMAL(18,3)  'TaxRate',
+        UnitPrice            DECIMAL(18,2)  'UnitPrice'
+    );
+
+    -- MERGE с использованием OPENXML
+    MERGE Warehouse.StockItems AS target
+    USING (
+        SELECT *
+        FROM OPENXML(@hDoc, '/StockItems/Item')
+        WITH (
+            StockItemName        NVARCHAR(100)  ' @Name ',
+            SupplierID           INT            'SupplierID',
+            UnitPackageID        INT            'Package/UnitPackageID',
+            OuterPackageID       INT            'Package/OuterPackageID',
+            QuantityPerOuter     INT            'Package/QuantityPerOuter',
+            TypicalWeightPerUnit DECIMAL(18,3)  'Package/TypicalWeightPerUnit',
+            LeadTimeDays         INT            'LeadTimeDays',
+            IsChillerStock       BIT            'IsChillerStock',
+            TaxRate              DECIMAL(18,3)  'TaxRate',
+            UnitPrice            DECIMAL(18,2)  'UnitPrice'
+        )
+    ) AS source
+    ON target.StockItemName = source.StockItemName
+    WHEN MATCHED THEN
+        UPDATE SET
+            SupplierID           = source.SupplierID,
+            UnitPackageID        = source.UnitPackageID,
+            OuterPackageID       = source.OuterPackageID,
+            QuantityPerOuter     = source.QuantityPerOuter,
+            TypicalWeightPerUnit = source.TypicalWeightPerUnit,
+            LeadTimeDays         = source.LeadTimeDays,
+            IsChillerStock       = source.IsChillerStock,
+            TaxRate              = source.TaxRate,
+            UnitPrice            = source.UnitPrice
+    WHEN NOT MATCHED BY TARGET THEN
+        INSERT (
+            StockItemName, SupplierID, UnitPackageID, OuterPackageID,
+            QuantityPerOuter, TypicalWeightPerUnit, LeadTimeDays,
+            IsChillerStock, TaxRate, UnitPrice,
+            LastEditedBy
+            -- ValidFrom и ValidTo не указывать, система сгенерирует автоматически
+        )
+        VALUES (
+            source.StockItemName, source.SupplierID, source.UnitPackageID, source.OuterPackageID,
+            source.QuantityPerOuter, source.TypicalWeightPerUnit, source.LeadTimeDays,
+            source.IsChillerStock, source.TaxRate, source.UnitPrice,
+            1
+        )
+    OUTPUT $action AS MergeAction, inserted.StockItemID, inserted.StockItemName;
+    EXEC sp_xml_removedocument @hDoc;
+
+
+-- 2. XQuery
+
+
+DECLARE @xml XML
+SELECT @xml = BulkColumn
+FROM OPENROWSET(BULK 'E:\sql\StockItems.xml', SINGLE_BLOB) as t
+
+-- 2. MERGE с использованием XQuery     
+MERGE Warehouse.StockItems AS target
+USING (
+    SELECT
+        Item.value('@Name[1]',                          'NVARCHAR(100)') AS StockItemName,
+        Item.value('(SupplierID/text())[1]',            'INT')           AS SupplierID,
+        Item.value('(Package/UnitPackageID/text())[1]', 'INT')           AS UnitPackageID,
+        Item.value('(Package/OuterPackageID/text())[1]','INT')           AS OuterPackageID,
+        Item.value('(Package/QuantityPerOuter/text())[1]', 'INT')        AS QuantityPerOuter,
+        Item.value('(Package/TypicalWeightPerUnit/text())[1]', 'DECIMAL(18,3)') AS TypicalWeightPerUnit,
+        Item.value('(LeadTimeDays/text())[1]',          'INT')           AS LeadTimeDays,
+        Item.value('(IsChillerStock/text())[1]',        'BIT')           AS IsChillerStock,
+        Item.value('(TaxRate/text())[1]',               'DECIMAL(18,3)') AS TaxRate,
+        Item.value('(UnitPrice/text())[1]',             'DECIMAL(18,2)') AS UnitPrice
+    FROM @xml.nodes('/StockItems/Item') AS T(Item)
+) AS source
+ON target.StockItemName = source.StockItemName
+WHEN MATCHED THEN
+    UPDATE SET
+        SupplierID           = source.SupplierID,
+        UnitPackageID        = source.UnitPackageID,
+        OuterPackageID       = source.OuterPackageID,
+        QuantityPerOuter     = source.QuantityPerOuter,
+        TypicalWeightPerUnit = source.TypicalWeightPerUnit,
+        LeadTimeDays         = source.LeadTimeDays,
+        IsChillerStock       = source.IsChillerStock,
+        TaxRate              = source.TaxRate,
+        UnitPrice            = source.UnitPrice
+WHEN NOT MATCHED BY TARGET THEN
+    INSERT (
+        StockItemName, SupplierID, UnitPackageID, OuterPackageID,
+        QuantityPerOuter, TypicalWeightPerUnit, LeadTimeDays,
+        IsChillerStock, TaxRate, UnitPrice,
+        LastEditedBy
+    )
+    VALUES (
+        source.StockItemName, source.SupplierID, source.UnitPackageID, source.OuterPackageID,
+        source.QuantityPerOuter, source.TypicalWeightPerUnit, source.LeadTimeDays,
+        source.IsChillerStock, source.TaxRate, source.UnitPrice,
+        1
+    )
+    OUTPUT $action AS MergeAction, inserted.StockItemID, inserted.StockItemName;
+
 
 /*
 2. Выгрузить данные из таблицы StockItems в такой же xml-файл, как StockItems.xml
 */
 
-напишите здесь свое решение
+
+SELECT
+    StockItemName       AS [Item/@Name],
+    SupplierID          AS [Item/SupplierID],
+    UnitPackageID       AS [Item/Package/UnitPackageID],
+    OuterPackageID      AS [Item/Package/OuterPackageID],
+    QuantityPerOuter    AS [Item/Package/QuantityPerOuter],
+    CAST(TypicalWeightPerUnit AS DECIMAL(18,3)) AS [Item/Package/TypicalWeightPerUnit],
+    LeadTimeDays        AS [Item/LeadTimeDays],
+    CAST(IsChillerStock AS INT)                 AS [Item/IsChillerStock],
+    CAST(TaxRate AS DECIMAL(18,3))              AS [Item/TaxRate],
+    CAST(UnitPrice AS DECIMAL(18,2))            AS [Item/UnitPrice]
+FROM Warehouse.StockItems
+FOR XML PATH(''), ROOT('StockItems_OUT'), TYPE;
 
 
 /*
@@ -59,7 +193,16 @@ USE WideWorldImporters
 - FirstTag (из поля CustomFields, первое значение из массива Tags)
 */
 
-напишите здесь свое решение
+SELECT
+    s.StockItemID,
+    s.StockItemName,
+    JSON_VALUE(s.CustomFields, '$.CountryOfManufacture') AS CountryOfManufacture,
+    (
+        SELECT TOP (1) [value]
+        FROM OPENJSON(s.CustomFields, '$.Tags')
+        ORDER BY [key]
+    ) AS FirstTag
+FROM Warehouse.StockItems AS s;
 
 /*
 4. Найти в StockItems строки, где есть тэг "Vintage".
@@ -81,4 +224,12 @@ USE WideWorldImporters
 */
 
 
-напишите здесь свое решение
+SELECT
+    s.StockItemID,
+    s.StockItemName,
+    STRING_AGG(t.[value], N', ') AS AllTags
+FROM Warehouse.StockItems AS s
+CROSS APPLY OPENJSON(s.CustomFields, '$.Tags')
+    WITH ([value] NVARCHAR(200) '$') AS t
+GROUP BY s.StockItemID, s.StockItemName
+HAVING MAX(CASE WHEN t.[value] = N'Vintage' THEN 1 ELSE 0 END) = 1;
