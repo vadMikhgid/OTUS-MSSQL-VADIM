@@ -1,0 +1,197 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1150" viewBox="0 0 1500 1150" font-family="Segoe UI, Arial, sans-serif" font-size="12">
+  <rect width="1500" height="1150" fill="#ffffff"/>
+  <text x="40" y="35" font-size="22" font-weight="bold" fill="#1a1a1a">MARK — логическая модель БД (ER-диаграмма)</text>
+
+  <!-- ================= OWNERS ================= -->
+  <g>
+    <rect x="40" y="70" width="300" height="130" fill="#eef4ff" stroke="#3b6fb6" stroke-width="1.5" rx="6"/>
+    <rect x="40" y="70" width="300" height="28" fill="#3b6fb6" rx="6"/>
+    <text x="52" y="89" fill="#fff" font-weight="bold">Owners</text>
+    <text x="52" y="115" fill="#1a1a1a">PK  OwnerId   SMALLINT</text>
+    <text x="52" y="135" fill="#1a1a1a">      Inn       NVARCHAR(20)</text>
+    <text x="52" y="155" fill="#1a1a1a">      OwnerName NVARCHAR(200)</text>
+    <text x="52" y="175" fill="#666">   </text>
+  </g>
+
+  <!-- ================= DIM MONTH ================= -->
+  <g>
+    <rect x="40" y="230" width="300" height="150" fill="#eef4ff" stroke="#3b6fb6" stroke-width="1.5" rx="6"/>
+    <rect x="40" y="230" width="300" height="28" fill="#3b6fb6" rx="6"/>
+    <text x="52" y="249" fill="#fff" font-weight="bold">DimMonth</text>
+    <text x="52" y="275" fill="#1a1a1a">PK  MonthId   TINYINT</text>
+    <text x="52" y="295" fill="#1a1a1a">      MonthDate DATE</text>
+    <text x="52" y="315" fill="#1a1a1a">      Year      SMALLINT</text>
+    <text x="52" y="335" fill="#1a1a1a">      Month     TINYINT</text>
+  </g>
+
+  <!-- ================= DIM STATUS GISMT ================= -->
+  <g>
+    <rect x="40" y="410" width="300" height="130" fill="#eef4ff" stroke="#3b6fb6" stroke-width="1.5" rx="6"/>
+    <rect x="40" y="410" width="300" height="28" fill="#3b6fb6" rx="6"/>
+    <text x="52" y="429" fill="#fff" font-weight="bold">DimStatusGISMT</text>
+    <text x="52" y="455" fill="#1a1a1a">PK  StatusId    TINYINT</text>
+    <text x="52" y="475" fill="#1a1a1a">      StatusName  VARCHAR(50)</text>
+    <text x="52" y="495" fill="#1a1a1a">      Description NVARCHAR(200)</text>
+  </g>
+
+  <!-- ================= DIM STATUS CALISTO ================= -->
+  <g>
+    <rect x="40" y="570" width="300" height="130" fill="#eef4ff" stroke="#3b6fb6" stroke-width="1.5" rx="6"/>
+    <rect x="40" y="570" width="300" height="28" fill="#3b6fb6" rx="6"/>
+    <text x="52" y="589" fill="#fff" font-weight="bold">DimStatusCalisto</text>
+    <text x="52" y="615" fill="#1a1a1a">PK  StatusId    SMALLINT</text>
+    <text x="52" y="635" fill="#1a1a1a">      StatusName  VARCHAR(50)</text>
+    <text x="52" y="655" fill="#1a1a1a">      Description NVARCHAR(200)</text>
+  </g>
+
+  <!-- ================= NTINS ================= -->
+  <g>
+    <rect x="40" y="730" width="300" height="120" fill="#eef4ff" stroke="#3b6fb6" stroke-width="1.5" rx="6"/>
+    <rect x="40" y="730" width="300" height="28" fill="#3b6fb6" rx="6"/>
+    <text x="52" y="749" fill="#fff" font-weight="bold">ntins (GTIN)</text>
+    <text x="52" y="775" fill="#1a1a1a">PK  id     INT</text>
+    <text x="52" y="795" fill="#1a1a1a">UQ  ntin   VARCHAR(20)</text>
+    <text x="52" y="815" fill="#1a1a1a">      level  SMALLINT</text>
+  </g>
+
+  <!-- ================= WORK ORDER ================= -->
+  <g>
+    <rect x="420" y="70" width="340" height="460" fill="#f2fff4" stroke="#2e7d32" stroke-width="1.5" rx="6"/>
+    <rect x="420" y="70" width="340" height="28" fill="#2e7d32" rx="6"/>
+    <text x="432" y="89" fill="#fff" font-weight="bold">WorkOrder</text>
+    <text x="432" y="115" fill="#1a1a1a">PK  Id                   INT</text>
+    <text x="432" y="135" fill="#1a1a1a">UQ  WorkOrder            VARCHAR(30)</text>
+    <text x="432" y="155" fill="#1a1a1a">      LineId               INT</text>
+    <text x="432" y="175" fill="#1a1a1a">      Artikle              VARCHAR(20)</text>
+    <text x="432" y="195" fill="#1a1a1a">      QuantityT_Calisto    INT</text>
+    <text x="432" y="215" fill="#1a1a1a">      Lot                  VARCHAR(30)</text>
+    <text x="432" y="235" fill="#1a1a1a">      Expiry               DATE</text>
+    <text x="432" y="255" fill="#1a1a1a">      Manufactured         DATE</text>
+    <text x="432" y="275" fill="#1a1a1a">      ExpiryWMS            DATE</text>
+    <text x="432" y="295" fill="#1a1a1a">      ManufacturedWMS      DATE</text>
+    <text x="432" y="315" fill="#1a1a1a">      ProductDescription   NVARCHAR(250)</text>
+    <text x="432" y="335" fill="#1a1a1a">      zakaz_WMS            VARCHAR(30)</text>
+    <text x="432" y="355" fill="#1a1a1a">      status               NVARCHAR(100)</text>
+  </g>
+
+  <!-- ================= KITU ================= -->
+  <g>
+    <rect x="420" y="580" width="340" height="330" fill="#f2fff4" stroke="#2e7d32" stroke-width="1.5" rx="6"/>
+    <rect x="420" y="580" width="340" height="28" fill="#2e7d32" rx="6"/>
+    <text x="432" y="599" fill="#fff" font-weight="bold">Kitu (паллета)</text>
+    <text x="432" y="625" fill="#1a1a1a">PK  Kitu_id                    INT</text>
+    <text x="432" y="645" fill="#1a1a1a">UQ  CodKitu                    VARCHAR(20)</text>
+    <text x="432" y="665" fill="#1a1a1a">FK  KituStatusCalisto          SMALLINT</text>
+    <text x="432" y="685" fill="#1a1a1a">FK  KituStatusGISMT            TINYINT</text>
+    <text x="432" y="705" fill="#1a1a1a">FK  OwnerId                    SMALLINT</text>
+    <text x="432" y="725" fill="#1a1a1a">FK  Workorder_Id               INT</text>
+    <text x="432" y="745" fill="#1a1a1a">      CountKigu_in_KituCalisto   TINYINT</text>
+    <text x="432" y="765" fill="#1a1a1a">      CountKigu_in_KituGISMT     TINYINT</text>
+    <text x="432" y="785" fill="#1a1a1a">      last_update                DATETIME</text>
+  </g>
+
+  <!-- ================= SERIAL ================= -->
+  <g>
+    <rect x="880" y="70" width="560" height="560" fill="#fff5ee" stroke="#c05621" stroke-width="1.8" rx="6"/>
+    <rect x="880" y="70" width="560" height="30" fill="#c05621" rx="6"/>
+    <text x="892" y="91" fill="#fff" font-weight="bold" font-size="14">Serial (КИ + KIGU) — 1,5 млрд строк, партиционирована по MonthId</text>
+    <text x="892" y="122" fill="#1a1a1a" font-weight="bold">PK  (MonthId, NtinKi_id, CodKIi)</text>
+    <text x="892" y="144" fill="#1a1a1a">PK  MonthId                    TINYINT</text>
+    <text x="892" y="164" fill="#1a1a1a">PK  NtinKi_id                  INT</text>
+    <text x="892" y="184" fill="#1a1a1a">FK  NtinKigu_id                INT</text>
+    <text x="892" y="204" fill="#1a1a1a">PK  CodKIi                     VARCHAR(20)</text>
+    <text x="892" y="224" fill="#1a1a1a">      CodKigu                    VARCHAR(20)</text>
+    <text x="892" y="244" fill="#1a1a1a">      Sequence                   BIGINT</text>
+    <text x="892" y="264" fill="#1a1a1a">FK  KiguStatusCalisto          SMALLINT</text>
+    <text x="892" y="284" fill="#1a1a1a">FK  KiguStatusGISMT            TINYINT</text>
+    <text x="892" y="304" fill="#1a1a1a">FK  KiStatusCalisto            SMALLINT</text>
+    <text x="892" y="324" fill="#1a1a1a">FK  KiStatusGISMT              TINYINT</text>
+    <text x="892" y="344" fill="#1a1a1a">      CountKi_in_KiguCalisto     TINYINT</text>
+    <text x="892" y="364" fill="#1a1a1a">      CountKi_in_KiguGISMT       TINYINT</text>
+    <text x="892" y="384" fill="#1a1a1a">FK  OwnerId                    SMALLINT</text>
+    <text x="892" y="404" fill="#1a1a1a">FK  Kitu_id                    INT</text>
+    <text x="892" y="424" fill="#1a1a1a">FK  Workorder_Id               INT</text>
+    <text x="892" y="444" fill="#1a1a1a">      KiExpiry                   DATE</text>
+    <text x="892" y="464" fill="#1a1a1a">      KiProd_date                DATE</text>
+    <text x="892" y="484" fill="#1a1a1a">      last_update                DATETIME</text>
+    <text x="892" y="515" fill="#7a3b0a" font-style="italic">Индексы: IX_Serial_Workorder, IX_Serial_Unsent,</text>
+    <text x="892" y="535" fill="#7a3b0a" font-style="italic">         IX_Serial_Kigu, IX_Serial_Sequence</text>
+    <text x="892" y="560" fill="#7a3b0a" font-style="italic">Партиции: 240 (20 лет), сжатие PAGE</text>
+  </g>
+
+  <!-- ================= DOCUMENTS ================= -->
+  <g>
+    <rect x="880" y="680" width="420" height="210" fill="#f7f0ff" stroke="#6b46c1" stroke-width="1.5" rx="6"/>
+    <rect x="880" y="680" width="420" height="28" fill="#6b46c1" rx="6"/>
+    <text x="892" y="699" fill="#fff" font-weight="bold">Documents</text>
+    <text x="892" y="725" fill="#1a1a1a">PK  DocId              INT</text>
+    <text x="892" y="745" fill="#1a1a1a">      DocName          NVARCHAR(500)</text>
+    <text x="892" y="765" fill="#1a1a1a">      ProcessResult    NVARCHAR(20)</text>
+    <text x="892" y="785" fill="#1a1a1a">      DescriptionError NVARCHAR(MAX)</text>
+    <text x="892" y="805" fill="#1a1a1a">FK  Workorder_Id     INT</text>
+    <text x="892" y="825" fill="#1a1a1a">      creat_date       DATETIME</text>
+  </g>
+
+  <!-- ================= СВЯЗИ ================= -->
+
+  <!-- Owners -> Kitu -->
+  <path d="M 340 120 C 380 120, 380 640, 420 640" fill="none" stroke="#555" stroke-width="1.5"/>
+  <text x="352" y="430" fill="#333" font-size="11">1:N</text>
+
+  <!-- Owners -> Serial -->
+  <path d="M 340 110 C 600 110, 700 420, 880 420" fill="none" stroke="#555" stroke-width="1.5"/>
+  <text x="600" y="105" fill="#333" font-size="11">1:N</text>
+
+  <!-- DimMonth -> Serial -->
+  <path d="M 340 280 C 600 280, 700 140, 880 140" fill="none" stroke="#555" stroke-width="1.5"/>
+  <text x="600" y="275" fill="#333" font-size="11">1:N</text>
+
+  <!-- ntins -> Serial (NtinKi_id) -->
+  <path d="M 340 760 C 700 760, 750 180, 880 180" fill="none" stroke="#555" stroke-width="1.5"/>
+  <text x="700" y="755" fill="#333" font-size="11">1:N</text>
+
+  <!-- ntins -> Serial (NtinKigu_id) -->
+  <path d="M 340 790 C 720 790, 760 200, 880 200" fill="none" stroke="#555" stroke-width="1.5" stroke-dasharray="6 3"/>
+  <text x="720" y="785" fill="#333" font-size="11">1:N</text>
+
+  <!-- WorkOrder -> Serial -->
+  <path d="M 760 250 C 820 250, 820 420, 880 420" fill="none" stroke="#555" stroke-width="1.5"/>
+  <text x="795" y="345" fill="#333" font-size="11">1:N</text>
+
+  <!-- WorkOrder -> Kitu -->
+  <path d="M 760 300 C 800 300, 780 700, 760 700" fill="none" stroke="#555" stroke-width="1.5"/>
+  <text x="775" y="520" fill="#333" font-size="11">1:N</text>
+
+  <!-- WorkOrder -> Documents -->
+  <path d="M 760 330 C 850 330, 850 690, 880 690" fill="none" stroke="#555" stroke-width="1.5"/>
+  <text x="835" y="520" fill="#333" font-size="11">1:N</text>
+
+  <!-- Kitu -> Serial -->
+  <path d="M 760 640 C 820 640, 820 400, 880 400" fill="none" stroke="#555" stroke-width="1.5"/>
+  <text x="795" y="520" fill="#333" font-size="11">1:N</text>
+
+  <!-- DimStatusGISMT -> Serial -->
+  <path d="M 340 460 C 700 460, 760 290, 880 290" fill="none" stroke="#555" stroke-width="1.5"/>
+  <text x="700" y="455" fill="#333" font-size="11">1:N</text>
+
+  <!-- DimStatusGISMT -> Kitu -->
+  <path d="M 340 490 C 380 490, 380 680, 420 680" fill="none" stroke="#555" stroke-width="1.5"/>
+  <text x="352" y="590" fill="#333" font-size="11">1:N</text>
+
+  <!-- DimStatusCalisto -> Serial -->
+  <path d="M 340 620 C 700 620, 760 310, 880 310" fill="none" stroke="#555" stroke-width="1.5"/>
+  <text x="700" y="615" fill="#333" font-size="11">1:N</text>
+
+  <!-- DimStatusCalisto -> Kitu -->
+  <path d="M 340 650 C 380 650, 380 720, 420 720" fill="none" stroke="#555" stroke-width="1.5"/>
+  <text x="352" y="700" fill="#333" font-size="11">1:N</text>
+
+  <!-- Легенда -->
+  <g>
+    <rect x="40" y="1000" width="1260" height="110" fill="#fafafa" stroke="#ccc" rx="6"/>
+    <text x="60" y="1025" font-weight="bold" fill="#1a1a1a">Обозначения:</text>
+    <text x="60" y="1048" fill="#1a1a1a">PK — первичный ключ, FK — внешний ключ, UQ — уникальный индекс.</text>
+    <text x="60" y="1068" fill="#1a1a1a">1:N — связь «один ко многим».</text>
+    <text x="60" y="1090" fill="#1a1a1a">Serial — партиционирована по MonthId (240 секций, сжатие PAGE). Kitu — без партиционирования (≤500 тыс. строк).</text>
+  </g>
+</svg>

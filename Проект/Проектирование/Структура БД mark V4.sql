@@ -76,7 +76,7 @@ INSERT INTO dbo.DimStatusGISMT VALUES
 GO
 
 /*==============================================================================
-    4. DimStatusCalisto — справочник статусов Calisto
+    4. DimStatusCalisto — справочник статусов внутренней системы
 ==============================================================================*/
 CREATE TABLE [dbo].[DimStatusCalisto](
     [StatusId]    SMALLINT      NOT NULL,
@@ -164,7 +164,8 @@ CREATE TABLE [dbo].[Kitu](
     CONSTRAINT [FK_Kitu_StatusCalisto] FOREIGN KEY ([KituStatusCalisto]) REFERENCES [dbo].[DimStatusCalisto]([StatusId]),
     CONSTRAINT [FK_Kitu_Owner]         FOREIGN KEY ([OwnerId])           REFERENCES [dbo].[Owners]([OwnerId]),
     CONSTRAINT [FK_Kitu_WorkOrder]     FOREIGN KEY ([Workorder_Id])      REFERENCES [dbo].[WorkOrder]([Id])
-);
+)
+WITH (DATA_COMPRESSION = PAGE);
 GO
 
 /*==============================================================================
@@ -176,6 +177,7 @@ CREATE TABLE [dbo].[Serial](
     [NtinKigu_id]                INT           NULL,
     [CodKIi]                     VARCHAR(20)   NOT NULL,
     [CodKigu]                    VARCHAR(20)   NULL,
+    [Sequence]                   BIGINT        NULL,
     [KiguStatusCalisto]          SMALLINT      NULL,
     [KiguStatusGISMT]            TINYINT       NULL,
     [KiStatusCalisto]            SMALLINT      NULL,
@@ -230,10 +232,10 @@ GO
 CREATE NONCLUSTERED INDEX [IX_Serial_Workorder]
 ON [dbo].[Serial] ([Workorder_Id] ASC, [MonthId] ASC)
 INCLUDE (
-    [NtinKi_id], 
-    [CodKIi], 
-    [CodKigu], 
-    [Kitu_id], 
+    [NtinKi_id],
+    [CodKIi],
+    [CodKigu],
+    [Kitu_id],
     [KiStatusGISMT],
     [KiguStatusCalisto],
     [KiguStatusGISMT],
@@ -259,6 +261,15 @@ CREATE NONCLUSTERED INDEX [IX_Serial_Kigu]
 ON [dbo].[Serial] ([MonthId] ASC, [CodKigu] ASC)
 INCLUDE ([CodKIi], [NtinKigu_id], [Kitu_id], [KiguStatusGISMT])
 WHERE [CodKigu] IS NOT NULL
+WITH (DATA_COMPRESSION = PAGE)
+ON [PS_Mark_Month]([MonthId]);
+GO
+
+-- Поиск по Sequence (интеграция с MES)
+CREATE NONCLUSTERED INDEX [IX_Serial_Sequence]
+ON [dbo].[Serial] ([Sequence] ASC)
+INCLUDE ([Workorder_Id], [CodKIi], [NtinKi_id], [KiProd_date])
+WHERE [Sequence] IS NOT NULL
 WITH (DATA_COMPRESSION = PAGE)
 ON [PS_Mark_Month]([MonthId]);
 GO
