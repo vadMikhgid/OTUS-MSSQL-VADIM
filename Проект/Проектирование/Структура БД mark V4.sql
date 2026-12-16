@@ -1,5 +1,5 @@
 /*******************************************************************************
-    MARK — полный скрипт развёртывания БД (финальная версия)
+    MARK — полный скрипт развёртывания БД (финальная версия, 1,5 млрд кодов)
 *******************************************************************************/
 
 USE [master];
@@ -147,23 +147,30 @@ GO
 
 /*==============================================================================
     8. Kitu — паллеты (без партиционирования)
+    SSCC: 00 + Ext(1..9) + PlantCode(9) + Counter(7) + Check(1)
+    Храним Ext + Counter; PlantCode — константа предприятия, Check — вычисляется.
 ==============================================================================*/
 CREATE TABLE [dbo].[Kitu](
     [Kitu_id]                    INT           NOT NULL IDENTITY(1,1),
-    [CodKitu]                    VARCHAR(20)   NOT NULL,
+    [KituExt]                    TINYINT       NOT NULL,   -- код расширения SSCC (1–9)
+    [KituCounter]                INT           NOT NULL,   -- счётчик паллеты (7 цифр)
+    [NtinKitu_id]                INT           NULL,       -- FK → ntins(id), уровень 400
     [KituStatusCalisto]          SMALLINT      NULL,
     [KituStatusGISMT]            TINYINT       NULL,
     [OwnerId]                    SMALLINT      NULL,
     [Workorder_Id]               INT           NULL,
-    [CountKigu_in_KituCalisto]   TINYINT       NULL,
-    [CountKigu_in_KituGISMT]     TINYINT       NULL,
+    [CountKigu_in_KituCalisto]   SMALLINT      NULL,       -- до 2000 KIGU
+    [CountKigu_in_KituGISMT]     SMALLINT      NULL,       -- до 2000 KIGU
     [last_update]                DATETIME      NULL,
     CONSTRAINT [PK_Kitu] PRIMARY KEY CLUSTERED ([Kitu_id] ASC),
-    CONSTRAINT [UC_Kitu_CodKitu]       UNIQUE NONCLUSTERED ([CodKitu] ASC),
+    CONSTRAINT [UC_Kitu_Ext_Counter]   UNIQUE NONCLUSTERED ([KituExt] ASC, [KituCounter] ASC),
+    CONSTRAINT [CK_Kitu_Ext]           CHECK ([KituExt] BETWEEN 1 AND 9),
+    CONSTRAINT [CK_Kitu_Counter]       CHECK ([KituCounter] BETWEEN 0 AND 9999999),
     CONSTRAINT [FK_Kitu_StatusGISMT]   FOREIGN KEY ([KituStatusGISMT])   REFERENCES [dbo].[DimStatusGISMT]([StatusId]),
     CONSTRAINT [FK_Kitu_StatusCalisto] FOREIGN KEY ([KituStatusCalisto]) REFERENCES [dbo].[DimStatusCalisto]([StatusId]),
     CONSTRAINT [FK_Kitu_Owner]         FOREIGN KEY ([OwnerId])           REFERENCES [dbo].[Owners]([OwnerId]),
-    CONSTRAINT [FK_Kitu_WorkOrder]     FOREIGN KEY ([Workorder_Id])      REFERENCES [dbo].[WorkOrder]([Id])
+    CONSTRAINT [FK_Kitu_WorkOrder]     FOREIGN KEY ([Workorder_Id])      REFERENCES [dbo].[WorkOrder]([Id]),
+    CONSTRAINT [FK_Kitu_NtinKitu]      FOREIGN KEY ([NtinKitu_id])       REFERENCES [dbo].[ntins]([id])
 )
 WITH (DATA_COMPRESSION = PAGE);
 GO
@@ -277,7 +284,7 @@ GO
 -- Поиск Kitu по заказу + счётчики
 CREATE NONCLUSTERED INDEX [IX_Kitu_Workorder]
 ON [dbo].[Kitu] ([Workorder_Id] ASC)
-INCLUDE ([Kitu_id], [CodKitu], [KituStatusGISMT], [CountKigu_in_KituCalisto], [CountKigu_in_KituGISMT])
+INCLUDE ([Kitu_id], [KituExt], [KituCounter], [KituStatusGISMT], [CountKigu_in_KituCalisto], [CountKigu_in_KituGISMT])
 WHERE [Workorder_Id] IS NOT NULL
 WITH (DATA_COMPRESSION = PAGE);
 GO
@@ -382,7 +389,8 @@ AS
 SELECT 
     k.Kitu_id,
     k.Workorder_Id,
-    k.CodKitu,
+    k.KituExt,
+    k.KituCounter,
     k.KituStatusCalisto,
     k.KituStatusGISMT,
     k.CountKigu_in_KituCalisto,
